@@ -2909,7 +2909,8 @@ class MainActivity : ComponentActivity() {
             "PYB110_FILES_DIR=${filesDir.absolutePath}" +
             "PYB110_SUSFS_KO=$susfsKo" +
             "PYB110_VFS_KO=${applicationInfo.nativeLibraryDir}/libhybridmount.so" +
-            (if (exploit == ExploitKind.CVE61157 || exploit == ExploitKind.CVE61157_ACE5 || exploit == ExploitKind.CVE61157_CPH2859) "PAYLOAD_CMD=sh /data/local/tmp/ksu_stage.sh" else "")
+            (if (exploit == ExploitKind.CVE61157 || exploit == ExploitKind.CVE61157_ACE5 || exploit == ExploitKind.CVE61157_CPH2859) "PAYLOAD_CMD=sh /data/local/tmp/ksu_stage.sh" else "") +
+            (if (exploit == ExploitKind.CVE61157_CPH2859) "IC_EXEC_PAYLOAD=1" else "")
         val p = PrivService.newProcess(cmd, env, dir)
         val out = p.getInputStream()
         val err = p.getErrorStream()
