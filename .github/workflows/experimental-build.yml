@@ -1,12 +1,13 @@
 name: experimental-build
 
 # Manual-only build for the experimental branch. Signed with the release key so
-# it can update an installed build in place, but it never creates a release.
+# it can update an installed build in place. Publishes a rolling dev pre-release
+# tagged "dev-latest" for fast APK download via the Releases page.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -74,3 +75,22 @@ jobs:
           name: shark-experimental-apk
           path: app/app/build/outputs/apk/release/*.apk
           retention-days: 7
+
+      - name: Publish dev pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="$(ls app/app/build/outputs/apk/release/*.apk | head -1)"
+          TAG="dev-latest"
+          # Delete and re-create the rolling tag so the release always points to HEAD
+          git tag -f "$TAG"
+          git push origin "refs/tags/$TAG" --force
+          # Delete existing pre-release if present, then recreate
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Dev build $(date -u '+%Y-%m-%d %H:%M UTC')" \
+            --notes "Automated dev build from \`$GITHUB_REF_NAME\` @ \`${GITHUB_SHA::8}\`. Not for production use." \
+            --prerelease \
+            "$APK#Shark-experimental.apk"
