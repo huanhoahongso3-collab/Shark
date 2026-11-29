@@ -53,6 +53,7 @@ jobs:
           chmod +x gradlew
           export SHARK_VERSION_NAME="2.5.1-exp"
           export SHARK_VERSION_CODE="9001"
+          export SHARK_ALLOW_EXPERIMENTAL="true"
           URLS=(
             "https://mirrors.cloud.tencent.com/gradle/gradle-9.7.0-bin.zip"
             "https://mirrors.huaweicloud.com/gradle/gradle-9.7.0-bin.zip"
