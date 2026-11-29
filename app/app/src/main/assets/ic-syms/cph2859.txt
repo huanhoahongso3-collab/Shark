@@ -1,0 +1,9 @@
+# ic-timer symbol table
+# build=6.1.157-android14-11-o-g480d2ac7ac4f
+__tracepoint_sys_exit 0xffffffc00a1d4580
+selinux_state 0xffffffc00a27cf28
+root_user 0xffffffc00a050d40
+init_user_ns 0xffffffc00a050ab0
+init_ucounts 0xffffffc00a0525c8
+init_groups 0xffffffc00a052060
+panic_on_warn 0xffffffc00a02b2c8

@@ -2747,6 +2747,16 @@ class MainActivity : ComponentActivity() {
                     return@launch
                 }
                 val nativeDir = applicationInfo.nativeLibraryDir
+                if (exploit == ExploitKind.CVE61157_CPH2859) {
+                    val symsFile = java.io.File(filesDir, "ic-syms-cph2859.txt")
+                    if (!symsFile.exists()) {
+                        runCatching {
+                            assets.open("ic-syms/cph2859.txt").use { input ->
+                                symsFile.outputStream().use { output -> input.copyTo(output) }
+                            }
+                        }.onFailure { addLog("ic-syms extract failed: $it") }
+                    }
+                }
                 addLog("Starting ${exploit.fullLabel}")
                 val cmd = when (exploit) {
                     ExploitKind.CVE61821 -> arrayOf(
@@ -2774,6 +2784,7 @@ class MainActivity : ComponentActivity() {
                     ExploitKind.CVE66118_HYPEROS4 -> arrayOf("$nativeDir/libk66118.so", "run")
                     ExploitKind.CVE61157 -> arrayOf("$nativeDir/libk61157.so", "ksu")
                     ExploitKind.CVE61157_ACE5 -> arrayOf("$nativeDir/libkace5.so", "ksu")
+                    ExploitKind.CVE61157_CPH2859 -> arrayOf("$nativeDir/libk61157.so", "ksu")
                     ExploitKind.UNSUPPORTED -> null
                 } ?: run {
                     withContext(Dispatchers.Main) {
@@ -2885,7 +2896,8 @@ class MainActivity : ComponentActivity() {
             "PYB110_FILES_DIR=${filesDir.absolutePath}" +
             "PYB110_SUSFS_KO=$susfsKo" +
             "PYB110_VFS_KO=${applicationInfo.nativeLibraryDir}/libhybridmount.so" +
-            if (exploit == ExploitKind.CVE61157 || exploit == ExploitKind.CVE61157_ACE5) "PAYLOAD_CMD=sh /data/local/tmp/ksu_stage.sh" else ""
+            (if (exploit == ExploitKind.CVE61157 || exploit == ExploitKind.CVE61157_ACE5 || exploit == ExploitKind.CVE61157_CPH2859) "PAYLOAD_CMD=sh /data/local/tmp/ksu_stage.sh" else "") +
+            (if (exploit == ExploitKind.CVE61157_CPH2859) "IC_SYMS_FILE=${filesDir.absolutePath}/ic-syms-cph2859.txt" else "")
         val p = PrivService.newProcess(cmd, env, dir)
         val out = p.getInputStream()
         val err = p.getErrorStream()
@@ -2950,6 +2962,7 @@ class MainActivity : ComponentActivity() {
         CVE66118_HYPEROS4("CVE-2026-98260-6.6.118-HyperOS4"),
         CVE61157("CVE-2026-98260-6.1.157"),
         CVE61157_ACE5("CVE-2026-98260-6.1.157-Ace5/13R"),
+        CVE61157_CPH2859("CVE-2026-98260-6.1.157-Reno16F"),
         UNSUPPORTED("Unsupported device")
     }
 
@@ -3034,6 +3047,7 @@ class MainActivity : ComponentActivity() {
             "6.1.157-android14-11-o-g3d5d51510424" to ExploitKind.CVE61157,
             "6.1.157-android14-11-o-g7cdd565ce1ed" to ExploitKind.CVE61157_ACE5,
             "6.1.157-android14-11-o-gaf313efe1149" to ExploitKind.CVE61157_ACE5,
+            "6.1.157-android14-11-o-g480d2ac7ac4f" to ExploitKind.CVE61157_CPH2859,
         )
     }
 }
