@@ -2752,7 +2752,7 @@ class MainActivity : ComponentActivity() {
                     // only accepts the table when the build line contains "6.1.145".
                     val symsContent = "# ic-timer symbol table\n" +
                         "# build=6.1.145-android14-11-o-g480d2ac7ac4f\n" +
-                        "selinux_state=0xffffffc00a27cf28\n" +
+                        "selinux_state=0xffffffc00a27cf2f\n" +
                         "init_cred=0xffffffc00a052068\n" +
                         "__tracepoint_sys_exit=0xffffffc00a1d4580\n" +
                         "root_user=0xffffffc00a050d40\n" +
